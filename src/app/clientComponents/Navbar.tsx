@@ -1,16 +1,22 @@
 "use client";
-
 import { useState } from "react";
 import Link from "next/link";
 import { 
   Home, User, Briefcase, NotebookText, 
   Swords, Globe, Codesandbox, Menu, X, LogIn, UserPlus 
 } from "lucide-react";
-import { Button } from "./ui/button";
+import { Button } from "../../components/ui/button";
+import { useUserStore } from "@/store/useUserStore";
+import { useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export function NavBarComp() {
   const [mobileOpen, setMobileOpen] = useState(false);
-
+  const { clearUser } = useUserStore();
+  const user=useUserStore((state)=>state.user);
+  const router=useRouter();
+  console.log(user);
   const navItems = [
     { name: "Home", url: "/", icon: Home },
     { name: "About", url: "/about", icon: User },
@@ -24,13 +30,12 @@ export function NavBarComp() {
     <nav className="w-full bg-amber-200 shadow-md fixed top-0 left-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          {/* Logo */}
           <div className="flex items-center space-x-2 mr-2">
             <Codesandbox className="w-10 h-10 text-black mr-1.5" />
             <h1 className="text-2xl font-bold text-amber-600">doCode</h1>
           </div>
 
-          {/* Desktop Nav */}
+          
           <div className="hidden md:flex space-x-6 items-center">
             {navItems.map((item) => (
               <Link
@@ -52,16 +57,24 @@ export function NavBarComp() {
 
             {/* Auth Buttons */}
             <div className="flex space-x-3">
-              <Button className="flex items-center px-3 py-1 rounded-md border hover:bg-gray-100 transition">
-                <LogIn className="w-4 h-4 mr-1" /> Login
-              </Button>
-              <Button className="flex items-center px-3 py-1 rounded-md bg-amber-600 text-white hover:bg-amber-700 transition">
-                <UserPlus className="w-4 h-4 mr-1" /> Sign Up
-              </Button>
+            {user ?<Button 
+            className="flex items-center px-3 py-1 rounded-md border hover:bg-amber-200 transition"
+            onClick={async ()=>{
+              await signOut(auth);
+              clearUser();
+            }}
+            >
+                <LogIn className="w-4 h-4 mr-1" /> SignOut
+              </Button>:
+              <Button 
+              className="flex items-center px-3 py-1 rounded-md bg-amber-600 text-white hover:bg-amber-700 transition"
+              onClick={()=>{router.replace("/signin")}}
+              >
+                <UserPlus className="w-4 h-4 mr-1" />SignIn
+              </Button>}
             </div>
           </div>
 
-          {/* Mobile Menu Button */}
           <div className="md:hidden">
             <Button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -73,7 +86,6 @@ export function NavBarComp() {
         </div>
       </div>
 
-      {/* Mobile Nav */}
       {mobileOpen && (
         <div className="md:hidden bg-white shadow-lg px-4 py-3 space-y-3">
           {navItems.map((item) => (
@@ -88,14 +100,12 @@ export function NavBarComp() {
             </Link>
           ))}
 
-          {/* Search bar */}
           <input
             type="text"
             placeholder="Search problems..."
             className="w-full px-3 py-1 rounded-md border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
 
-          {/* Auth Buttons */}
           <div className="flex space-x-3">
             <Button className="flex items-center w-1/2 justify-center px-3 py-1 rounded-md border hover:bg-gray-100 transition">
               <LogIn className="w-4 h-4 mr-1" /> Login

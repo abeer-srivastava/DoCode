@@ -1,10 +1,12 @@
 "use client";
 
-import { auth, provider } from "@/lib/firebase";
+import { auth, githubProvider, provider } from "@/lib/firebase";
 import {
+  GithubAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut
 } from "firebase/auth";
 import { useEffect } from "react";
@@ -12,17 +14,17 @@ import { Codesandbox, GithubIcon } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { useUserStore } from "@/store/useUserStore";
 
-// 🎨 Amber theme utility classes
 const amberButton =
   "w-full flex justify-center items-center gap-2 py-3 px-4 border rounded-lg font-medium text-md transition-all focus:outline-none focus:ring-2 focus:ring-amber-400";
 
 function Signin() {
   const { user, setUser, clearUser } = useUserStore();
 
-  // 🔥 Keep user signed in across refresh
+  //  Keep user signed in across refresh
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
+        console.log(currentUser);
         setUser(currentUser);
       } else {
         clearUser();
@@ -31,7 +33,7 @@ function Signin() {
     return () => unsubscribe();
   }, [setUser, clearUser]);
 
-  // ✅ Google Auth
+  // 
   const handleGoogleSignUp = async () => {
     try {
       const result = await signInWithPopup(auth, provider);
@@ -43,12 +45,20 @@ function Signin() {
     }
   };
 
-  // ✅ GitHub Auth (placeholder)
+  // GitHub Auth ToDo  
   const handleGithubSignUp = async () => {
     console.log("TODO: Implement GitHub SignIn");
+   try {
+     const result=await signInWithPopup(auth, githubProvider);
+     const credential=GithubAuthProvider.credentialFromResult(result);
+     if(!credential) return ;
+     console.log("Github user:",result,"Token",credential.accessToken);
+   } catch (error) {
+    console.log(error);
+   }
   };
 
-  // ✅ Sign Out
+  // Sign Out
   const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -60,7 +70,7 @@ function Signin() {
 
   return (
     <div className="flex bg-black min-h-screen">
-      {/* Left Panel */}
+      
       <div className="flex flex-row  md:flex w-2/5 bg-black justify-center items-center">
         <Codesandbox className="w-20 h-20 text-amber-400 font-mono "/>
        <div className="h-7 flex">
@@ -69,7 +79,6 @@ function Signin() {
        </div>
       </div>
 
-      {/* Right Panel */}
       <div className="flex w-full md:w-3/5 bg-gray-900 justify-center items-center">
         <div className="w-full max-w-md">
           <div className="p-6 text-center">
